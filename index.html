@@ -4125,7 +4125,7 @@ function tglPass(id,btn){var el=document.getElementById(id);if(!el)return;var sh
 function doLogout(){U=null;try{sessionStorage.removeItem('veri_user');localStorage.removeItem('veri_user_painel');}catch(e){}document.getElementById('app').classList.remove('show');document.getElementById('login').style.display='flex';document.getElementById('lu').value='';document.getElementById('lp').value='';}
 document.getElementById('lp').onkeydown=function(e){if(e.key==='Enter')doLogin();};
 // ── Versão do sistema (atualizar a cada entrega; o MIP acompanha a mesma numeração) ──
-var SISTEMA_VERSAO='2.22.2',SISTEMA_VERSAO_DATA='02/12/2026';
+var SISTEMA_VERSAO='2.22.3',SISTEMA_VERSAO_DATA='02/12/2026';
 [].slice.call(document.querySelectorAll('.sys-ver')).forEach(function(el){el.textContent='Versão '+SISTEMA_VERSAO+' · '+SISTEMA_VERSAO_DATA;});
 document.getElementById('lu').onkeydown=function(e){if(e.key==='Enter')document.getElementById('lp').focus();};
 
@@ -12976,7 +12976,7 @@ function addPedraRow(tipo,mm,qtd){
       +'<select data-field="tipo-pedra-sel" onchange="pedraRowSelChange(this)" style="padding:5px 6px;border-radius:3px;border:1px solid var(--c3);font-size:12px;font-family:var(--fn);outline:none;width:100%">'+optsHtml+'</select>'
       +'<input type="text" data-field="tipo-pedra-manual" placeholder="Nome da pedra..." value="'+manualVal+'" oninput="mcSincronizarPedrasDoForm()" style="display:'+manualDisplay+';padding:5px 6px;border-radius:3px;border:1px solid var(--g);font-size:12px;font-family:var(--fn);outline:none;width:100%">'
     +'</div>'
-    +'<input type="number" data-field="mm" placeholder="mm" value="'+(mm||'')+'" oninput="mcSincronizarPedrasDoForm()" style="padding:5px 6px;border-radius:3px;border:1px solid var(--c3);font-size:12px;font-family:var(--fn);outline:none" min="0" step="0.1">'
+    +'<input type="text" data-field="mm" placeholder="ex: 4x6" title="Tamanho livre: 4x6, 7x5, 4.6…" value="'+(mm?String(mm).replace(/&/g,'&amp;').replace(/"/g,'&quot;'):'')+'" oninput="mcSincronizarPedrasDoForm()" style="padding:5px 6px;border-radius:3px;border:1px solid var(--c3);font-size:12px;font-family:var(--fn);outline:none">'
     +'<input type="number" data-field="qtd" placeholder="Qtd" value="'+(qtd||1)+'" oninput="mcSincronizarPedrasDoForm()" style="padding:5px 6px;border-radius:3px;border:1px solid var(--c3);font-size:12px;font-family:var(--fn);outline:none" min="1">'
     +'<button onclick="this.parentElement.remove();mcSincronizarPedrasDoForm()" style="background:none;border:none;cursor:pointer;color:var(--c4);font-size:16px;padding-top:4px">×</button>';
 
@@ -13029,7 +13029,7 @@ function mcSincronizarPedrasDoForm(){
     var mmInp=row.querySelector('[data-field="mm"]');
     var qtdInp=row.querySelector('[data-field="qtd"]');
     var tipo=sel?(sel.value==='__manual__'?(manual?manual.value.trim():''):sel.value):'';
-    return{tipo_pedra:tipo,tamanho_mm:mmInp?(mcNum(mmInp.value)||null):null,quantidade:qtdInp?Math.round(mcNum(qtdInp.value))||0:0};
+    return{tipo_pedra:tipo,tamanho_mm:mmInp?(mmInp.value.trim()||null):null,quantidade:qtdInp?Math.round(mcNum(qtdInp.value))||0:0};
   }).filter(function(p){return p.tipo_pedra;});
   mcSincronizarEstado();
   mcRenderBlocos();
@@ -13042,7 +13042,7 @@ function openMModelo(){sv('mmod-t','Lista Técnica');sv('mmod-id','');['mmod-cod
 // duplica campo, só busca o preço de cada tipo numa tabela de preços própria.
 window.mcConfig=null; window.mcDens=null; window.mcPrecosPedras=null; window.mcEstado={base:{},complementos:[]}; window.mcPedrasSku=[];
 function mcCarregarConfig(cb){
-  if(window.mcConfig&&window.mcDens&&window.mcInsumosMap&&window.mcTarefasPadrao&&window.mcServicosPadrao){cb();return;}
+  if(window.mcConfig&&window.mcDens&&window.mcInsumosMap&&window.mcTarefasPadrao&&window.mcServicosPadrao){db.from('insumos').select('nome,custo_unitario').eq('ativo',true).then(function(ri){var m={};(ri.data||[]).forEach(function(i){m[i.nome]=i.custo_unitario||0;});window.mcInsumosMap=m;cb();},function(){cb();});return;}
   db.from('config_memoriais').select('chave,valor').in('chave',['custos_padrao_fundicao','peso_cera_arvore']).then(function(r){
     var linhas=r.data||[];
     var cfgRow=linhas.find(function(l){return l.chave==='custos_padrao_fundicao';});
@@ -13601,7 +13601,7 @@ function salvarModelo(){var codigo=(v('mmod-cod')||'').trim();if(!codigo){toast(
         var tipoPedra='';
         if(sel){tipoPedra=sel.value==='__manual__'?(manual?manual.value.trim():''):sel.value;}
         else{var ins=row.querySelectorAll('input');tipoPedra=ins[0]?ins[0].value.trim():'';}
-        var mm=mmInp?parseFloat(mmInp.value)||null:null;
+        var mm=mmInp?(mmInp.value.trim()||null):null;
         var qtd=qtdInp?parseInt(qtdInp.value)||1:1;
         return{modelo_id:modId,tipo_pedra:tipoPedra,tamanho_mm:mm,quantidade:qtd};
       }).filter(function(p){return p.tipo_pedra;});
